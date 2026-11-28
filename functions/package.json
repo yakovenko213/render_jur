@@ -1,0 +1,16 @@
+{
+  "name": "jurdoc-telegram-functions",
+  "private": true,
+  "engines": {
+    "node": "22"
+  },
+  "main": "index.js",
+  "scripts": {
+    "test:ai": "node tools/test_ai.js --models \"openai/gpt-4o-mini\""
+  },
+  "dependencies": {
+    "firebase-admin": "13.10.0",
+    "firebase-functions": "6.3.1",
+    "pdfkit": "0.16.0"
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+.firebase/
+*.log
+*.bak
+.webhook_secret.txt
+_whsec.txt
+verify_result.txt
+.env
+.env.*
+{const

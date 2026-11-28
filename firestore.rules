@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /appData/{document=**} {
+      allow read, write: if request.auth != null && request.auth.token.email == 'admin@cab-jurista.local';
+    }
+    match /telegramClients/{clientId} {
+      allow read, write: if false;
+    }
+    match /subscriptions/{invoiceId} {
+      allow read, write: if false;
+    }
+  }
+}
