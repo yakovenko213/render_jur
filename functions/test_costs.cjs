@@ -7,6 +7,7 @@ function check(name, cond) {
 }
 const docs = [
   { timestamp: Date.parse('2026-11-01T10:00:00Z'), model: 'gpt-4o-mini', purpose: 'answer', input: 100, output: 50, usd: 0.5, uah: 20 },
+  { timestamp: Date.parse('2026-11-01T10:30:00Z'), model: 'gpt-4o-mini', purpose: 'free_trial', input: 100, output: 50, usd: 0.25, uah: 10 },
   { timestamp: Date.parse('2026-11-01T11:00:00Z'), model: 'gpt-4o-mini', purpose: 'router', input: 10, output: 5, usd: 0.1, uah: 4 },
   { timestamp: Date.parse('2026-11-02T12:00:00Z'), model: 'gpt-4o', purpose: 'answer', input: 200, output: 100, usd: 1.5, uah: 60 },
   { timestamp: Date.parse('2026-11-02T13:00:00Z'), model: 'gpt-4o', purpose: 'answer', input: 10, output: 5, usd: 0.2, uah: 8, error: 'oops' }
@@ -24,7 +25,7 @@ check('1c by_model = summary (uah)', Math.abs(sumUah(out.byModel) - out.summary.
 check('1d series = summary (uah)', Math.abs(sumUah(out.series) - out.summary.costUah) < 0.000001);
 
 // 2. Середнє = витрата ÷ питань (зважене, усі виклики)
-check('2 avg = total/questions', out.summary.avgUsd === core.round6(out.summary.costUsd / 2) && out.summary.avgUah === core.round6(out.summary.costUah / 2));
+check('2 avg = total/questions', out.summary.avgUsd === core.round6(out.summary.costUsd / 3) && out.summary.avgUah === core.round6(out.summary.costUah / 3));
 
 // 3. Границі доби за Києвом (перехід на літній час 2026-03-29)
 const kyivMidnight = Date.parse('2026-03-28T22:00:00Z');
@@ -48,9 +49,26 @@ check('4e > 366 days rejected', !core.validateRange('2026-01-01', '2027-01-02').
 
 // 5. Router: збільшує витрату, не збільшує питань
 const answerOnly = core.aggregate(docs.filter(d => d.purpose === 'answer'), { fromMs, toMs, fromDate: '2026-11-01', lastDate: '2026-11-02', group: 'day' });
-check('5 router adds cost, not questions', out.summary.costUsd > answerOnly.summary.costUsd && out.summary.questions === answerOnly.summary.questions);
+check('5 router adds cost, not questions', out.summary.costUsd > answerOnly.summary.costUsd && out.summary.questions === answerOnly.summary.questions + 1);
 
 // 6. Помилки враховуються у витраті, але не в питаннях
-check('6 errors counted in cost', out.summary.errors === 1 && out.summary.questions === 2);
+check('6 errors counted in cost', out.summary.errors === 1 && out.summary.questions === 3);
+check('6b free trial purpose separate', out.summary.byPurpose.free_trial.calls === 1 && out.summary.byPurpose.free_trial.costUsd === 0.25);
+
+// 7. Аналіз фото: окремий пункт витрат, не збільшує питань і не впливає на середню на питання
+const vdocs = docs.concat([
+  { timestamp: Date.parse('2026-11-02T14:00:00Z'), model: 'google/gemini-3.7-flash', purpose: 'vision', input: 2000, output: 500, usd: 0.004, uah: 0.16 },
+  { timestamp: Date.parse('2026-11-02T15:00:00Z'), model: 'google/gemini-3.7-flash', purpose: 'vision', input: 0, output: 0, usd: 0, uah: 0, error: 'bad' }
+]);
+const vout = core.aggregate(vdocs, { fromMs, toMs, fromDate: '2026-11-01', lastDate: '2026-11-02', group: 'day' });
+check('7a photos counted (errors excluded)', vout.summary.photos === 1);
+check('7b vision cost separate', vout.summary.visionUsd === 0.004 && vout.summary.visionUah === 0.16);
+check('7c vision adds to total, not to questions', Math.abs(vout.summary.costUsd - out.summary.costUsd - 0.004) < 1e-9 && vout.summary.questions === 3);
+check('7d avg per question excludes vision', vout.summary.avgUsd === out.summary.avgUsd && vout.summary.avgUah === out.summary.avgUah);
+const vm = vout.byModel.find(m => m.model === 'google/gemini-3.7-flash');
+check('7e by_model vision fields', vm && vm.photos === 1 && vm.visionCostUsd === 0.004 && vm.costUsd === 0.004);
+check('7f series vision fields', vout.series[1].photos === 1 && vout.series[1].visionUah === 0.16 && vout.series[0].photos === 0);
+check('7g invariants still hold with vision', Math.abs(sum(vout.byModel) - vout.summary.costUsd) < 1e-9 && Math.abs(sum(vout.series) - vout.summary.costUsd) < 1e-9);
+check('7h no vision -> zeros', out.summary.photos === 0 && out.summary.visionUsd === 0);
 
 process.exit(failed ? 1 : 0);

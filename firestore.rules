@@ -13,5 +13,16 @@ service cloud.firestore {
     match /subscriptions/{invoiceId} {
       allow read, write: if false;
     }
+    // Переписки Telegram і журнал дій адміна доступні лише через Cloud Functions (Admin SDK).
+    match /telegramChats/{chatId}/{document=**} {
+      allow read, write: if false;
+    }
+    match /audit_log/{entryId} {
+      allow read, write: if false;
+    }
+    // Довга пам'ять про клієнтів: читання й запис лише через Cloud Functions (Admin SDK).
+    match /clientMemory/{clientId} {
+      allow read, write: if false;
+    }
   }
 }

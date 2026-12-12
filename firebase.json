@@ -1,6 +1,7 @@
 {
   "firestore": {
-    "rules": "firestore.rules"
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
   },
   "storage": {
     "rules": "storage.rules"
@@ -15,11 +16,13 @@
       "firebase.json",
       "firebase-debug.log",
       "firestore.rules",
+      "firestore.indexes.json",
       "storage.rules",
       "_whsec.txt",
       "_diag_test.*",
       "TELEGRAM_*.md",
       "functions/**",
+      "tests/**",
       "**/.*",
       "**/node_modules/**"
     ],

@@ -1,4 +1,4 @@
-# Підключення Telegram-бота — статус і кроки
+# Підключення основного Telegram-бота — статус і кроки
 
 ## ✅ Статус: ВСЕ ПРАЦЮЄ (розгорнуто та перевірено)
 
@@ -8,7 +8,7 @@
 | Авторизація Firebase | ✅ `ruslanyakovenko90@gmail.com` |
 | Firebase-проєкт | ✅ `cab-jurista` |
 | Cloud Functions API + Secret Manager API | ✅ **увімкнено** |
-| Токен бота | ✅ **валідний** — бот `@voronetskyi_bot` (id `9168035323`) |
+| Основний токен бота | ✅ збережено як Firebase Secret `TELEGRAM_BOT_TOKEN` |
 | Секрети `TELEGRAM_BOT_TOKEN` / `TELEGRAM_WEBHOOK_SECRET` | ✅ створено |
 | Cloud Functions (`telegramWebhook`, `listTelegramClients`) | ✅ **розгорнуто** (europe-west1) |
 | Webhook бота | ✅ **встановлено** → `https://europe-west1-cab-jurista.cloudfunctions.net/telegramWebhook` |
@@ -26,13 +26,13 @@
 
 ## ✅ Перевірка
 
-1. У Telegram напишіть боту `@voronetskyi_bot` команду `/start`.
+1. У Telegram відкрийте поточний основний бот і надішліть команду `/start`.
 2. Бот має відповісти: «Вітаємо! Ваш Telegram успішно прив’язано…» з ідентифікатором клієнта.
 3. Запис з’явиться у колекції `telegramClients` (Firestore) та у розділі «Користувачі бота» вебкабінету.
 
 ## 🔒 Зауваження щодо безпеки
 
-- Токен бота **не зберігається** в репозиторії — він передається лише як Firebase Secret.
-- Токен бота було надіслано у чат. Рекомендується **згенерувати новий токен** у @BotFather
-  (`/revoke`) та оновити секрет `TELEGRAM_BOT_TOKEN` — старий перестане діяти.
+- Токен основного бота **не зберігається** в репозиторії — він передається лише як Firebase Secret `TELEGRAM_BOT_TOKEN`.
+- Якщо токен був надісланий у відкритий чат, його слід **негайно перевипустити** в @BotFather
+  (`/revoke`), оновити `TELEGRAM_BOT_TOKEN`, повторно розгорнути функції та перевстановити webhook.
 - Значення `TELEGRAM_WEBHOOK_SECRET` збережено у файлі `.webhook_secret.txt` (не комітіть його).

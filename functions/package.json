@@ -6,11 +6,14 @@
   },
   "main": "index.js",
   "scripts": {
-    "test:ai": "node tools/test_ai.js --models \"openai/gpt-4o-mini\""
+    "test:ai": "node tools/test_ai.js --models \"openai/gpt-4o-mini\"",
+    "test:protection": "node test_protection_core.cjs"
   },
   "dependencies": {
     "firebase-admin": "13.10.0",
     "firebase-functions": "6.3.1",
+    "pdf-lib": "1.17.1",
     "pdfkit": "0.16.0"
+    ,"sharp": "0.34.5"
   }
 }
